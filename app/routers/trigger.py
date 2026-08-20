@@ -3,10 +3,9 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter()
+from ..config import YOXA_TRIGGER_URL, YOXA_SECRET
 
-YOXA_TRIGGER_URL = "https://yoxa.ai/api/v1/public/workflow-deployments/de17ed08-72c9-4a24-a6ef-8dae3c21e41e/trigger"
-YOXA_SECRET = "yoxa_dep_K8v39mWOC3vtZEVZ5C94Yik0DnjMcXQF5A3Z9LFz9mw"
+router = APIRouter()
 
 
 class TriggerBody(BaseModel):

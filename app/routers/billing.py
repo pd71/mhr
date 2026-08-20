@@ -20,13 +20,15 @@ def ledger_reconciler(patient_id: str):
     orders = rows("SELECT order_id, charge_entry_id FROM orders WHERE patient_id = ?", (patient_id,))
     charge_ids = {o["charge_entry_id"] for o in orders}
     unmatched_entries = [e["entry_id"] for e in entries if not e["is_credit"] and e["entry_id"] not in charge_ids]
+    unmatched_set = set(unmatched_entries)
+    unmatched_amount = round(sum(e["amount"] for e in entries if e["entry_id"] in unmatched_set), 2)
     return {
         "patient_id": patient_id,
         "entries_count": len(entries),
         "gross_total": gross,
         "credits_total": credits,
         "net_total": net,
-        "unmatched_amount": 0.0,
+        "unmatched_amount": unmatched_amount,
         "unmatched_entry_ids": unmatched_entries,
         "entry_ids": [e["entry_id"] for e in entries],
     }

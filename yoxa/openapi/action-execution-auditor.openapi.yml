@@ -4,13 +4,15 @@ info:
   title: Action Execution Auditor
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/audit-trails:
     post:
       operationId: createAuditTrail
       summary: "Record an audited agent action"
       description: "Records an agent action with timestamp and source record identifiers and returns the audit id."
+      security:
+        - clientApiBearer: []
       requestBody:
         required: true
         content:
@@ -48,3 +50,8 @@ paths:
                   created_at:
                     type: string
                 required: [audit_id, patient_id, action, source_ids, created_at]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

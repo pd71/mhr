@@ -4,13 +4,15 @@ info:
   title: Allergy Conflict Scanner
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/allergy-scan:
     post:
       operationId: scanAllergyConflicts
       summary: "Scan medication-allergy conflicts"
       description: "Cross-references recorded allergies against active and discharge medications using drug-class matching, returning CLEAR or BLOCKED."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -68,3 +70,8 @@ paths:
                     type: string
                     enum: [CLEAR, BLOCKED]
                 required: [patient_id, recorded_allergies, active_medications, conflicts, result]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

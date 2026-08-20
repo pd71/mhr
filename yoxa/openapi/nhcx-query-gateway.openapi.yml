@@ -4,13 +4,15 @@ info:
   title: NHCX Query Gateway
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/nhcx-queries/{query_id}/respond:
     post:
       operationId: respondToPayerQuery
       summary: "Transmit a governed payer query response"
       description: "Transmits a factual or approved clinical response through NHCX, or blocks/escalates when the query is an urgent clinical escalation."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -55,3 +57,8 @@ paths:
                   blocked_reason:
                     type: ["string", "null"]
                 required: [query_id, patient_id, disposition, receipt, transmitted_at, blocked_reason]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

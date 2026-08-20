@@ -4,13 +4,15 @@ info:
   title: NHCX Gateway Transmitter
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/claims/submit:
     post:
       operationId: submitClaim
       summary: "Submit the claim through NHCX"
       description: "Validates and submits the approved FHIR claim bundle through NHCX and returns the transmission receipt and payer response deadline. Returns 409 when a blocking safety gate is active."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -49,3 +51,8 @@ paths:
                   payer_response_deadline:
                     type: string
                 required: [claim_id, bundle_id, receipt, status, submitted_at, payer_response_deadline]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

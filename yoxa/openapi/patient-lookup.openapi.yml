@@ -1,15 +1,18 @@
+# Generated connector document for Yoxa API Configuration.
 openapi: 3.1.0
 info:
   title: Patient Lookup
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}:
     get:
       operationId: getPatientDetails
       summary: "Retrieve patient details and policy information"
       description: "Returns full patient record including policy number, insurer, admission dates, and policy details."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -49,10 +52,16 @@ paths:
                       policy_number:
                         type: string
                       approved_limit:
-                        type: integer
+                        type: number
                       approved_stay_days:
                         type: integer
                       active_from:
                         type: string
                       active_to:
                         type: string
+                required: [patient_id, name, admission_id, admission_date, room_category, insurer, policy_number, status]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

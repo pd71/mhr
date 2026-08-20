@@ -4,13 +4,15 @@ info:
   title: Payer Query Classifier
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/nhcx-queries:
     get:
       operationId: listPayerQueries
       summary: "List inbound payer queries with classification"
       description: "Returns inbound NHCX payer queries for the patient with their classification (factual, clinical, or urgent clinical escalation) and status."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -50,3 +52,8 @@ paths:
                           type: ["string", "null"]
                       required: [query_id, text, classification, status, received_at]
                 required: [patient_id, queries]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

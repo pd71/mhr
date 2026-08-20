@@ -4,13 +4,15 @@ info:
   title: Dataset Ingestion Registry
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/registry:
     post:
       operationId: registerPatientDatasets
       summary: "Register the five CSV datasets for a patient"
       description: "Indexes the admissions, policies, EMR, billing ledger and insurer checklist datasets for a patient and reports missing join keys."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -44,3 +46,8 @@ paths:
                     items:
                       type: string
                 required: [patient_id, status, datasets, indexed_records, missing_join_keys]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

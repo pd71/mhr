@@ -4,13 +4,15 @@ info:
   title: Policy Eligibility Validator
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/policies/validate:
     post:
       operationId: validatePolicyEligibility
       summary: "Validate a policy number for eligibility"
       description: "Checks a policy number against the standard format and the supplied patient, returning PASS or FAIL with coverage metadata."
+      security:
+        - clientApiBearer: []
       requestBody:
         required: true
         content:
@@ -55,3 +57,8 @@ paths:
                   approved_stay_days:
                     type: ["integer", "null"]
                 required: [policy_number, valid, result, errors]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

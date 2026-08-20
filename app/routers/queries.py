@@ -47,14 +47,7 @@ def nhcx_query_gateway(patient_id: str, query_id: str, body: Optional[RespondBod
         (patient_id, query_id),
     )
     if query is None:
-        return {
-            "query_id": query_id,
-            "patient_id": patient_id,
-            "disposition": "NOT_FOUND",
-            "receipt": None,
-            "transmitted_at": None,
-            "blocked_reason": f"Query {query_id} not found for patient {patient_id}.",
-        }
+        raise HTTPException(status_code=404, detail=f"Query {query_id} not found for patient {patient_id}.")
     classification = query["classification"]
     if classification == "URGENT_CLINICAL_ESCALATION":
         write(
@@ -78,7 +71,6 @@ def nhcx_query_gateway(patient_id: str, query_id: str, body: Optional[RespondBod
             "transmitted_at": None,
             "blocked_reason": "Clinical query requires a consultant-approved response payload before transmission.",
         }
-    seq = int(one("SELECT COUNT(*) AS c FROM nhcx_queries")["c"]) + 1
     receipt = f"NHCX-RESP-{query_id}-{random.randint(1000, 9999)}"
     transmitted_at = utc_now()
     write(

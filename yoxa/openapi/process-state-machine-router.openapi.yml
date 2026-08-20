@@ -4,13 +4,15 @@ info:
   title: Process State Machine Router
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/state/advance:
     post:
       operationId: advancePatientState
       summary: "Advance the patient's workflow state"
       description: "Advances the patient's workflow state. The server computes the next state automatically from the patient's current state. The event field is optional and ignored; do not guess or choose an event name. Calling this twice is safe and idempotent. Returns the current_state and next_state values, which should be echoed in downstream context."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -56,3 +58,8 @@ paths:
                   note:
                     type: ["string", "null"]
                 required: [patient_id, event, current_state, blocking, blocking_reasons]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

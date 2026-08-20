@@ -1,3 +1,4 @@
+import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -135,23 +136,23 @@ def publish_summary_draft(patient_id: str, body: Optional[SummaryDraftBody] = No
         sections = body.draft_sections
     elif existing:
         try:
-            import json as _json
-            sections = _json.loads(existing["draft_sections"])
+            sections = json.loads(existing["draft_sections"])
         except Exception:
             sections = existing["draft_sections"]
     if sections is None:
         sections = []
     status = body.status if body and body.status else "DRAFT"
+    now = utc_now()
     write(
         "INSERT OR REPLACE INTO summaries (patient_id, draft_sections, status, updated_at) VALUES (?, ?, ?, ?)",
-        (patient_id, json_dumps(sections), status, utc_now()),
+        (patient_id, json_dumps(sections), status, now),
     )
     return {
         "patient_id": patient_id,
         "draft_sections": sections,
         "status": status,
         "message": "Rolling discharge summary draft published for human review. Not finalized, not signed, not submitted.",
-        "updated_at": utc_now(),
+        "updated_at": now,
     }
 
 
@@ -162,8 +163,7 @@ def get_summary_draft(patient_id: str):
     if row is None:
         return {"patient_id": patient_id, "draft_sections": [], "status": None, "updated_at": None}
     try:
-        import json as _json
-        sections = _json.loads(row["draft_sections"])
+        sections = json.loads(row["draft_sections"])
     except Exception:
         sections = row["draft_sections"]
     return {

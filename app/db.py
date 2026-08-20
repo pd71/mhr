@@ -14,7 +14,7 @@ def utc_now() -> str:
 def get_conn() -> sqlite3.Connection:
     global _conn
     if _conn is None:
-        _conn = sqlite3.connect(DATABASE_PATH, check_same_thread=False)
+        _conn = sqlite3.connect(DATABASE_PATH, check_same_thread=False, timeout=15.0)
         _conn.row_factory = sqlite3.Row
     return _conn
 
@@ -178,18 +178,6 @@ def write_many(sql: str, params_list: list[tuple]) -> None:
     get_conn().executemany(sql, params_list)
     get_conn().commit()
 
-
-def next_sequence(table: str, column: str, prefix: str) -> int:
-    row = one(
-        f"SELECT {column} FROM {table} ORDER BY {column} DESC LIMIT 1",
-    )
-    if row is None:
-        return 1
-    value = row[0]
-    try:
-        return int(str(value).replace(prefix, "")) + 1
-    except ValueError:
-        return 1
 
 
 def json_dumps(value) -> str:

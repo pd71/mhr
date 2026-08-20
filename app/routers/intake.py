@@ -92,14 +92,12 @@ def _state_for(patient_id: str):
     return one("SELECT * FROM state_records WHERE patient_id = ?", (patient_id,))
 
 
-def _next_seq(table: str, column: str) -> int:
-    row = one(f"SELECT {column} FROM {table} ORDER BY {column} DESC LIMIT 1")
-    if row is None:
-        return 1
-    try:
-        return int(str(row[0]).rsplit("-", 1)[-1]) + 1
-    except ValueError:
-        return 1
+def _next_seq(table: str, patient_id: str | None = None) -> int:
+    if patient_id:
+        row = one(f"SELECT COUNT(*) AS c FROM {table} WHERE patient_id = ?", (patient_id,))
+        return (row["c"] if row else 0) + 1
+    row = one(f"SELECT COUNT(*) AS c FROM {table}")
+    return (row["c"] if row else 0) + 1
 
 
 class StateAdvanceBody(BaseModel):
@@ -222,7 +220,7 @@ def advance_state(patient_id: str, body: Optional[StateAdvanceBody] = None):
     conn = get_conn()
     conn.execute("BEGIN IMMEDIATE")
     try:
-        seq = _next_seq("state_records", "patient_id")
+        seq = _next_seq("state_records", patient_id)
         transition_id = f"ST-{patient_id}-{seq:03d}"
         conn.execute(
             "INSERT INTO state_records (patient_id, current_state, next_state, blocking, transition_event, created_at) "
@@ -249,19 +247,20 @@ def advance_state(patient_id: str, body: Optional[StateAdvanceBody] = None):
 @router.post("/audit-trails")
 def create_audit(body: AuditBody):
     get_patient(body.patient_id)
-    seq = _next_seq("audit_trails", "audit_id")
+    seq = _next_seq("audit_trails", body.patient_id)
     audit_id = f"AUD-{body.patient_id}-{seq:03d}"
     source_ids = body.source_ids or []
+    now = utc_now()
     write(
         "INSERT INTO audit_trails (audit_id, patient_id, action, source_ids, created_at) VALUES (?, ?, ?, ?, ?)",
-        (audit_id, body.patient_id, body.action, json_dumps(source_ids), utc_now()),
+        (audit_id, body.patient_id, body.action, json_dumps(source_ids), now),
     )
     return {
         "audit_id": audit_id,
         "patient_id": body.patient_id,
         "action": body.action,
         "source_ids": source_ids,
-        "created_at": utc_now(),
+        "created_at": now,
     }
 
 

@@ -117,6 +117,38 @@ PATIENT_PATH = [{"name": "patient_id", "in": "path", "desc": "Patient identifier
 
 OPS = [
     {
+        "file": "patient-lookup",
+        "title": "Patient Lookup",
+        "opid": "getPatientDetails",
+        "method": "get",
+        "path": "/patients/{patient_id}",
+        "summary": "Retrieve patient details and policy information",
+        "desc": "Returns full patient record including policy number, insurer, admission dates, and policy details.",
+        "params": PATIENT_PATH,
+        "response_desc": "Patient details",
+        "response_200": (
+            "            type: object\n"
+            "            properties:\n"
+            "              patient_id:\n                type: string\n"
+            "              name:\n                type: string\n"
+            "              admission_id:\n                type: string\n"
+            "              admission_date:\n                type: string\n"
+            "              discharge_date:\n                type: [\"string\", \"null\"]\n"
+            "              room_category:\n                type: string\n"
+            "              insurer:\n                type: string\n"
+            "              policy_number:\n                type: string\n"
+            "              status:\n                type: string\n"
+            "              policy:\n                type: [\"object\", \"null\"]\n"
+            "                properties:\n"
+            "                  policy_number:\n                    type: string\n"
+            "                  approved_limit:\n                    type: number\n"
+            "                  approved_stay_days:\n                    type: integer\n"
+            "                  active_from:\n                    type: string\n"
+            "                  active_to:\n                    type: string\n"
+            "            required: [patient_id, name, admission_id, admission_date, room_category, insurer, policy_number, status]\n"
+        ),
+    },
+    {
         "file": "dataset-ingestion-registry",
         "title": "Dataset Ingestion Registry",
         "opid": "registerPatientDatasets",

@@ -83,7 +83,6 @@ def _seed_pat10482():
         "INSERT OR REPLACE INTO ledger_entries (entry_id, patient_id, entry_date, description, amount, is_credit, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
         [(eid, "PAT-10482", d, desc, amount, credit, "POSTED") for eid, d, desc, amount, credit in ledger],
     )
-    _ = credits
     orders = [
         ("ORD-10482-001", "2025-02-07", "IV ceftriaxone", "BL-10482-007"),
         ("ORD-10482-002", "2025-02-07", "IV azithromycin", "BL-10482-008"),

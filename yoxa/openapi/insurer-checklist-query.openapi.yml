@@ -4,13 +4,15 @@ info:
   title: Insurer Checklist Query
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/insurer-checklist:
     get:
       operationId: getInsurerChecklist
       summary: "Retrieve insurer checklist requirements"
       description: "Returns the insurer checklist version and the C1-C8 requirement definitions for the patient's insurer."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -41,3 +43,8 @@ paths:
                           type: string
                       required: [code, description]
                 required: [insurer, checklist_version, requirements]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

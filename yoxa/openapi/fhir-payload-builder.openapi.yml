@@ -4,13 +4,15 @@ info:
   title: FHIR Payload Builder
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/fhir-bundle:
     post:
       operationId: buildFhirBundle
       summary: "Build the encrypted FHIR R4 claim bundle"
       description: "Compiles the approved claim records into an HL7 FHIR R4 claim bundle metadata record. Returns 409 when a blocking safety gate is active. Encryption is a marked placeholder envelope."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -50,3 +52,8 @@ paths:
                       note:
                         type: string
                 required: [bundle_id, patient_id, resource_types, claimed_amount, validation, status, encryption]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

@@ -4,13 +4,15 @@ info:
   title: Floor Clerk Exception Notifier
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/floor-clerk-exceptions:
     get:
       operationId: getFloorClerkExceptions
       summary: "List unmatched order exceptions"
       description: "Returns the unmatched order-to-charge exceptions queued for the floor clerk."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -46,3 +48,8 @@ paths:
                   next_sweep_due_hours:
                     type: integer
                 required: [patient_id, queue, last_reconciliation, next_sweep_due_hours]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

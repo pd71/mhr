@@ -4,13 +4,15 @@ info:
   title: Checklist Requirement Verifier
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/checklist-verification:
     post:
       operationId: verifyChecklistRequirements
       summary: "Verify insurer requirements C1-C8"
       description: "Checks the eight insurer requirements C1-C8 against available records. C8 is sourced from the audited billing ledger. Returns blocking reasons when a safety gate is active."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -55,3 +57,8 @@ paths:
                     items:
                       type: string
                 required: [patient_id, checklist_version, requirements, missing_count, missing_codes, blocking_reasons]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

@@ -1,5 +1,5 @@
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -52,9 +52,11 @@ def checklist_requirement_verifier(patient_id: str):
         {"code": "C8", "description": "Consent and banking metadata", "status": status(has_bill), "source": "audited_billing_ledger"},
     ]
     missing = [r["code"] for r in requirements if r["status"] == "missing"]
+    v_row = one("SELECT checklist_version FROM insurer_checklists WHERE insurer = ? LIMIT 1", (patient["insurer"],))
+    checklist_ver = v_row["checklist_version"] if v_row else (one("SELECT checklist_version FROM insurer_checklists LIMIT 1") or {}).get("checklist_version")
     return {
         "patient_id": patient_id,
-        "checklist_version": one("SELECT checklist_version FROM insurer_checklists LIMIT 1")["checklist_version"],
+        "checklist_version": checklist_ver,
         "requirements": requirements,
         "missing_count": len(missing),
         "missing_codes": missing,
@@ -76,13 +78,15 @@ def fhir_payload_builder(patient_id: str):
             "message": "FHIR bundle cannot be assembled due to blocking conditions.",
         }
     reconciliation = ledger_reconciler(patient_id)
-    bundle_id = f"FHIR-{patient_id}-{patient['discharge_date'].replace('-', '')}"
+    dis_date_str = (patient["discharge_date"] or "").replace("-", "") or "PENDING"
+    bundle_id = f"FHIR-{patient_id}-{dis_date_str}"
     existing = one("SELECT * FROM claims WHERE patient_id = ? AND bundle_id = ?", (patient_id, bundle_id))
+    resource_types = ["Patient", "Coverage", "Encounter", "Condition", "MedicationStatement", "DocumentReference", "Claim"]
     if existing and existing["status"] == "SUBMITTED":
         return {
             "bundle_id": bundle_id,
             "patient_id": patient_id,
-            "resource_types": json_dumps(["Patient", "Coverage", "Encounter", "Condition", "MedicationStatement", "DocumentReference", "Claim"]),
+            "resource_types": resource_types,
             "claimed_amount": existing["amount"],
             "validation": "PASS",
             "status": existing["status"],
@@ -92,12 +96,12 @@ def fhir_payload_builder(patient_id: str):
     write(
         "INSERT OR REPLACE INTO claims (claim_id, patient_id, bundle_id, amount, status, receipt, payer_response_deadline, submitted_at) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (f"CLM-{patient_id}-{patient['discharge_date'].replace('-', '')}", patient_id, bundle_id, amount, "BUILT", None, None, None),
+        (f"CLM-{patient_id}-{dis_date_str}", patient_id, bundle_id, amount, "BUILT", None, None, None),
     )
     return {
         "bundle_id": bundle_id,
         "patient_id": patient_id,
-        "resource_types": ["Patient", "Coverage", "Encounter", "Condition", "MedicationStatement", "DocumentReference", "Claim"],
+        "resource_types": resource_types,
         "claimed_amount": amount,
         "validation": "PASS",
         "status": "BUILT",
@@ -123,7 +127,8 @@ def nhcx_gateway_transmitter(patient_id: str, body: Optional[SubmitBody] = None)
             "blocking_reasons": blocks,
             "message": "Claim submission blocked due to unresolved conditions.",
         }
-    bundle_id = body.bundle_id if body and body.bundle_id else f"FHIR-{patient_id}-{patient['discharge_date'].replace('-', '')}"
+    dis_date_str = (patient["discharge_date"] or "").replace("-", "") or "PENDING"
+    bundle_id = body.bundle_id if body and body.bundle_id else f"FHIR-{patient_id}-{dis_date_str}"
     claim = one("SELECT * FROM claims WHERE patient_id = ? AND bundle_id = ?", (patient_id, bundle_id))
     if claim is None:
         built = fhir_payload_builder(patient_id)
@@ -141,7 +146,7 @@ def nhcx_gateway_transmitter(patient_id: str, body: Optional[SubmitBody] = None)
     seq = int(one("SELECT COUNT(*) AS c FROM claims")["c"]) + 1
     receipt = f"NHCX-ACK-{seq:04d}-{random.randint(1000, 9999)}"
     submitted_at = utc_now()
-    deadline = (datetime.utcnow() + timedelta(days=7)).strftime("%Y-%m-%d")
+    deadline = (datetime.now(timezone.utc) + timedelta(days=7)).strftime("%Y-%m-%d")
     write(
         "UPDATE claims SET status = 'SUBMITTED', receipt = ?, submitted_at = ?, payer_response_deadline = ? WHERE claim_id = ?",
         (receipt, submitted_at, deadline, claim["claim_id"]),

@@ -1,15 +1,26 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .config import API_TOKEN, APP_HOST, APP_PORT
+from .config import APP_HOST, APP_PORT
 from .db import init_db
 from .seed import ensure_nhcx_query_pat10482, seed_if_empty
 from .routers import intake, clinical, billing, claims, queries, trigger
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    seed_if_empty()
+    ensure_nhcx_query_pat10482()
+    yield
+
 
 app = FastAPI(
     title="Inpatient Discharge and Cashless Claims API",
     description="Backend for the Seven-Step Inpatient Discharge and Cashless Claims workflow.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -18,13 +29,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def startup() -> None:
-    init_db()
-    seed_if_empty()
-    ensure_nhcx_query_pat10482()
 
 
 @app.get("/health", tags=["system"])

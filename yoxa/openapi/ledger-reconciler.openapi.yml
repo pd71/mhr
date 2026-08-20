@@ -4,13 +4,15 @@ info:
   title: Ledger Reconciler
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/ledger/reconciliation:
     get:
       operationId: reconcileLedger
       summary: "Reconcile the patient ledger"
       description: "Calculates gross, credits and net totals from exact ledger entries and reports unmatched charges."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -47,3 +49,8 @@ paths:
                     items:
                       type: string
                 required: [patient_id, entries_count, gross_total, credits_total, net_total, unmatched_amount, unmatched_entry_ids, entry_ids]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer

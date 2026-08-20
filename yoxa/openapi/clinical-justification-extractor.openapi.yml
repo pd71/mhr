@@ -4,13 +4,15 @@ info:
   title: Clinical Justification Extractor
   version: 0.1.0
 servers:
-  - url: https://claims-backend-26qu.onrender.com
+  - url: https://claims-backend.example.invalid
 paths:
   /api/patients/{patient_id}/clinical-justification:
     get:
       operationId: extractClinicalJustification
       summary: "Extract verbatim physician passages"
       description: "Extracts explicit, date-matched continuation-of-care or payer-query evidence verbatim with exact log identifiers."
+      security:
+        - clientApiBearer: []
       parameters:
         - name: patient_id
           in: path
@@ -58,3 +60,8 @@ paths:
                           type: boolean
                       required: [log_id, note_date, excerpt, verbatim]
                 required: [patient_id, topic, evidence]
+components:
+  securitySchemes:
+    clientApiBearer:
+      type: http
+      scheme: bearer
